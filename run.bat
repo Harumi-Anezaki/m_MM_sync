@@ -4,18 +4,36 @@ for /f "tokens=2 delims=:" %%c in ('chcp') do set "_ORIG_CP=%%c"
 set "_ORIG_CP=!_ORIG_CP: =!"
 chcp 65001 >nul
 
-REM --- ここから設定 ---
+set "_EXIT_CODE=0"
+REM --- ここから設定読み込み ---
+REM 環境固有のパスは config.local.bat (Git非追跡) から読み込む
 
-REM 同期対象のフォルダ1
-set "FOLDER1=C:\Users\aneha\AppData\Roaming\CryptoBees\miMind\Maps"
+set "FOLDER1="
+set "FOLDER2="
+set "LOGFILE=%~dp0log.txt"
+set "CONFIG_FILE=%~dp0config.local.bat"
 
-REM 同期対象のフォルダ2
-set "FOLDER2=C:\Users\aneha_pm9zolx\AppData\Roaming\CryptoBees\miMind\Maps"
+if exist "%CONFIG_FILE%" (
+    call "%CONFIG_FILE%"
+) else (
+    echo [ERROR] Local config file not found: "%CONFIG_FILE%"
+    echo Please copy "config.example.bat" to "config.local.bat" and set FOLDER1 / FOLDER2.
+    set "_EXIT_CODE=1"
+    goto :end
+)
 
-REM ログファイルのパス
-set "LOGFILE=C:\AAAAA_many\dev\m_MM_sync\log.txt"
+if not defined FOLDER1 (
+    echo [ERROR] FOLDER1 is not configured in "config.local.bat".
+    set "_EXIT_CODE=1"
+    goto :end
+)
+if not defined FOLDER2 (
+    echo [ERROR] FOLDER2 is not configured in "config.local.bat".
+    set "_EXIT_CODE=1"
+    goto :end
+)
 
-REM --- 設定はここまで ---
+REM --- 設定読み込みはここまで ---
 
 echo ==================================================
 echo miMind Sync Script Started at %date% %time%
@@ -137,4 +155,4 @@ echo.
 echo Script Finished at %date% %time%
 echo ==================================================
 if defined _ORIG_CP chcp !_ORIG_CP! >nul
-endlocal
+endlocal & exit /b %_EXIT_CODE%

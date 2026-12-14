@@ -1,0 +1,16 @@
+# Local environment & personal path configuration
+config.local.bat
+.env
+.env.*
+!.env.example
+!config.example.bat
+
+# Execution logs & temporary files (may contain personal paths and filenames)
+log.txt
+*.log
+*.tmp
+
+# OS / Editor metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
